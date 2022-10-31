@@ -352,11 +352,11 @@ static struct drm_plane **sun8i_layers_init(struct drm_device *drm,
 	for (i = 0; i < mixer->cfg->ui_num; i++) {
 		unsigned int index = mixer->cfg->vi_num + i;
 		struct sun8i_layer *layer;
-
+		enum drm_plane_type type = DRM_PLANE_TYPE_OVERLAY;
 		if (i == 0)
 			type = DRM_PLANE_TYPE_PRIMARY;
-		else
-			type = DRM_PLANE_TYPE_OVERLAY;
+		else if (i == (mixer->cfg->ui_num - 1))
+			type = DRM_PLANE_TYPE_CURSOR;
 
 		phy_index = index;
 		if (mixer->cfg->de_type == SUN8I_MIXER_DE33)
