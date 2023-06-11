@@ -849,6 +849,8 @@
 		pinctrl-names = "default";
 		pinctrl-0 = <&light_int_l>;
 		proximity-near-level = <300>;
+		vdd-supply = <&vcc_3v0>;
+		leda-supply = <&vcc_3v0>;
 	};
 };
 
