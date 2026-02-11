@@ -879,6 +879,7 @@
 	regulator-always-on;
 	regulator-min-microvolt = <1000000>;
 	regulator-max-microvolt = <1300000>;
+	regulator-ramp-delay = <5000>; /* 2.5mV / us (intentionally doubled) */
 	regulator-name = "vdd-cpux";
 };
 
