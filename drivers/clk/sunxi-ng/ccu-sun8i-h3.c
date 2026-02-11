@@ -1034,6 +1034,7 @@ static struct ccu_pll_nb sun8i_h3_pll_cpu_nb = {
 	/* copy from pll_cpux_clk */
 	.enable	= BIT(31),
 	.lock	= BIT(28),
+	.once	= 1,
 };
 
 static struct ccu_mux_nb sun8i_h3_cpu_nb = {
@@ -1041,6 +1042,7 @@ static struct ccu_mux_nb sun8i_h3_cpu_nb = {
 	.cm		= &cpux_clk.mux,
 	.delay_us	= 1, /* > 8 clock cycles at 24 MHz */
 	.bypass_index	= 1, /* index of 24 MHz oscillator */
+	.once		= 1,
 };
 
 static int sun8i_h3_ccu_probe(struct platform_device *pdev)
