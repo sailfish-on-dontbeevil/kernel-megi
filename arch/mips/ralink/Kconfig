@@ -98,6 +98,10 @@ choice
 		depends on SOC_MT7620
 		select BUILTIN_DTB
 
+	config DTB_UC924
+		bool "Htek UC924"
+		depends on SOC_MT7620
+		select BUILTIN_DTB
 endchoice
 
 endif
