@@ -37,6 +37,12 @@ config KEYBOARD_ADP5520
 	  To compile this driver as a module, choose M here: the module will
 	  be called adp5520-keys.
 
+config KEYBOARD_CH454
+	tristate "CH454 keypad/LED driver"
+	help
+	  This option enables support for the keypad scan matrix
+	  on CH454.
+
 config KEYBOARD_ADP5585
 	tristate "ADP558x keypad support"
 	depends on MFD_ADP5585
