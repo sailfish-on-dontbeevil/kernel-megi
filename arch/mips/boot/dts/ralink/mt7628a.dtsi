@@ -61,6 +61,14 @@
 				pinctrl-single,bits = <0x0 0x40 0xc0>;
 			};
 
+			pinmux_i2s_i2s: i2s-i2s-pins {
+				pinctrl-single,bits = <0x0 0x0 0xc0>;
+			};
+
+			pinmux_i2s_pcm: i2s-pcm-pins {
+				pinctrl-single,bits = <0x0 0x80 0xc0>;
+			};
+
 			pinmux_uart0_uart: uart0-uart0-pins {
 				pinctrl-single,bits = <0x0 0x0 0x300>;
 			};
@@ -83,6 +91,10 @@
 
 			pinmux_i2c_i2c: i2c-i2c-pins {
 				pinctrl-single,bits = <0x0 0x0 0x300000>;
+			};
+
+			pinmux_perst_gpio: perst-gpio-pins {
+				pinctrl-single,bits = <0x0 0x10000 0x30000>;
 			};
 
 			pinmux_uart1_uart: uart1-uart1-pins {
@@ -111,6 +123,10 @@
 						       0xc0000000>;
 			};
 
+			pinmux_wdt_gpio: wdt-gpio-pins {
+				pinctrl-single,bits = <0x0 0x4000 0xc000>;
+			};
+
 			pinmux_p0led_an_gpio: p0led-an-gpio-pins {
 				pinctrl-single,bits = <0x4 0x4 0xc>;
 			};
@@ -129,6 +145,10 @@
 
 			pinmux_p4led_an_gpio: p4led-an-gpio-pins {
 				pinctrl-single,bits = <0x4 0x400 0xc00>;
+			};
+
+			pinmux_wled_an_gpio: wled-an-gpio-pins {
+				pinctrl-single,bits = <0x4 0x1 0x3>;
 			};
 		};
 
