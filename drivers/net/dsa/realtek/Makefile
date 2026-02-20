@@ -16,3 +16,6 @@ ifdef CONFIG_NET_DSA_REALTEK_RTL8366RB_LEDS
 rtl8366-objs 				+= rtl8366rb-leds.o
 endif
 obj-$(CONFIG_NET_DSA_REALTEK_RTL8365MB) += rtl8365mb.o
+
+obj-$(CONFIG_NET_DSA_REALTEK_RTL8367RB) += rtl8367.o
+rtl8367-objs 				:= rtl8366-core.o rtl8367rb.o
