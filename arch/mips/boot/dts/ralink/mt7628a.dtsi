@@ -329,6 +329,38 @@
 
 			status = "disabled";
 		};
+
+		pcm: pcm@2000 {
+			compatible = "ralink,mt7628a-pcm";
+			reg = <0x2000 0x200>;
+
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinmux_i2s_pcm>;
+
+			clocks = <&sysc MT76X8_CLK_I2S>;
+			dmas = <&gdma 6>, <&gdma 4>,
+				<&gdma 7>, <&gdma 5>,
+				<&gdma 10>, <&gdma 8>,
+				<&gdma 11>, <&gdma 9>;
+			dma-names = "tx0", "rx0",
+				    "tx1", "rx1",
+				    "tx2", "rx2",
+				    "tx3", "rx3";
+/*
+			dmas = <&gdma 6>, <&gdma 4>;
+			dma-names = "tx", "rx";
+*/
+
+			resets = <&sysc 11>;
+			reset-names = "pcm";
+
+			interrupt-parent = <&intc>;
+			interrupts = <4>;
+
+			#sound-dai-cells = <0>;
+
+			status = "disabled";
+		};
 	};
 
 	usb_phy: usb-phy@10120000 {
