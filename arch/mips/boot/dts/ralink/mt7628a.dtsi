@@ -306,6 +306,29 @@
 
 			status = "disabled";
 		};
+
+		i2s: i2s@a00 {
+			compatible = "mediatek,mt7628-i2s";
+			reg = <0xa00 0x100>;
+
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinmux_i2s_i2s>;
+
+			dmas = <&gdma 2>, <&gdma 3>;
+			dma-names = "tx", "rx";
+
+			clocks = <&sysc MT76X8_CLK_I2S>;
+
+			resets = <&sysc 17>;
+			reset-names = "i2s";
+
+			interrupt-parent = <&intc>;
+			interrupts = <10>;
+
+			#sound-dai-cells = <0>;
+
+			status = "disabled";
+		};
 	};
 
 	usb_phy: usb-phy@10120000 {
