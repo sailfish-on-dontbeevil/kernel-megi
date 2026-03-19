@@ -246,6 +246,8 @@
 			interrupts = <21>;
 
 			reg-shift = <2>;
+
+			status = "disabled";
 		};
 
 		uart2: uart2@e00 {
@@ -264,6 +266,8 @@
 			interrupts = <22>;
 
 			reg-shift = <2>;
+
+			status = "disabled";
 		};
 	};
 
