@@ -160,6 +160,82 @@
 		regulator-always-on;
 		regulator-boot-on;
 	};  
+
+	/*
+	 * An exteranl switch managed over proprietary SMI interface (bit-banged)
+	 * from SoC GPIO, which has two ports exposed on the PCB RJ45
+	 * connectors, and one non-CPU port connected to a user port 1 on
+	 * a embedded switch in the SoC. There's no DSA tagging between port0
+	 * of this switch and ESW user port.
+	 *
+	 * When not configured, this switch is transparent to the ethernet
+	 * traffic from ESW. So for now, until upstream DSA driver for ESW
+	 * works, we do not enable this switch.
+	 */
+	switch {
+		compatible = "realtek,rtl8367rb-vb";
+		mdc-gpios = <&gpio 43 GPIO_ACTIVE_HIGH>; // P0_LED_ANEPHY_LED0_N_JTDO GPIO#43 MDC
+		mdio-gpios = <&gpio 42 GPIO_ACTIVE_HIGH>; // P1_LED_ANEPHY_LED1_N_JTDI GPIO#42 MDIO
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinmux_p0led_an_gpio &pinmux_p1led_an_gpio>;
+		dsa,member = <0 0>;
+		status = "disabled";
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			rtl_port0: port@0 {
+				reg = <0>;
+				label = "trunk";
+				phy-handle = <&phy0>;
+				phy-mode = "mii";
+				/*
+				fixed-link {
+					speed = <100>;
+					full-duplex;
+				};
+				*/
+				link {
+					remote = <&esw_port0>;
+				};
+			};
+			port@1 {
+				reg = <1>;
+				label = "inernet";
+				phy-handle = <&phy1>;
+			};
+			port@2 {
+				reg = <2>;
+				label = "pc";
+				phy-handle = <&phy2>;
+			};
+		};
+
+		mdio {
+			compatible = "realtek,smi-mdio", "dsa-mdio";
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			phy0: phy@0 {
+				reg = <0>;
+			};
+			phy1: phy@1 {
+				reg = <1>;
+			};
+			phy2: phy@2 {
+				reg = <2>;
+			};
+			/*
+			phy3: phy@3 {
+				reg = <3>;
+			};
+			phy4: phy@4 {
+				reg = <4>;
+			};
+			*/
+		};
+	};
 };
 
 &spi {
@@ -301,6 +377,19 @@
 };
 
 &ethernet {
+	dma-coherent;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	mac0: mac@0 {
+		compatible = "mediatek,eth-mac";
+		reg = <0>;
+		phy-mode = "gmii";
+		fixed-link {
+			speed = <1000>;
+			full-duplex;
+		};
+	};
 /*
 	nvmem-cells = <&macaddr_factory_4>;
 	nvmem-cell-names = "mac-address";
@@ -312,4 +401,84 @@
 	mediatek,portmap = <0x3e>;
 	mediatek,led_source = <4>;
 */
+	dsa,member = <1 0>;
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		esw_port0: port@0 {
+			reg = <0>;
+			label = "lan0";
+			phy-mode = "mii";
+			phy-handle = <&esw_phy0>;
+			/*
+			temporarily disabled until esw DSA and SoC MAC drivers
+			work correctly without adding a complex DSA topology.
+			*/
+			/*
+			link {
+				remote = <&rtl_port0>;
+			};
+			*/
+		};
+		port@1 {
+			reg = <1>;
+			label = "lan1";
+			phy-mode = "mii";
+			phy-handle = <&esw_phy1>;
+		};
+		port@2 {
+			reg = <2>;
+			label = "lan2";
+			phy-mode = "mii";
+			phy-handle = <&esw_phy2>;
+		};
+		port@3 {
+			reg = <3>;
+			label = "lan3";
+			phy-mode = "mii";
+			phy-handle = <&esw_phy3>;
+		};
+		port@4 {
+			reg = <4>;
+			label = "lan4";
+			phy-mode = "mii";
+			phy-handle = <&esw_phy4>;
+		};
+		port@6 {
+			reg = <6>;
+			ethernet = <&mac0>;
+			phy-mode = "gmii";
+			fixed-link {
+				speed = <1000>;
+				full-duplex;
+			};
+		};
+	};
+
+	mdio {
+		compatible = "dsa-mdio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		esw_phy0: phy@0 {
+			reg = <0>;
+		};
+		esw_phy1: phy@1 {
+			reg = <1>;
+		};
+		esw_phy2: phy@2 {
+			reg = <2>;
+		};
+		esw_phy3: phy@3 {
+			reg = <3>;
+		};
+		esw_phy4: phy@4 {
+			reg = <4>;
+		};
+//		esw_phy5: phy@5 {
+//			reg = <5>;
+//		};
+	};
 };
