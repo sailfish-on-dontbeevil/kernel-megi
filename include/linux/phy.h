@@ -690,6 +690,7 @@ struct phy_device {
 	unsigned mac_managed_pm:1;
 	unsigned wol_enabled:1;
 	unsigned is_genphy_driven:1;
+	unsigned no_auto_carrier_off:1;
 
 	unsigned autoneg:1;
 	/* The most recently read link state */

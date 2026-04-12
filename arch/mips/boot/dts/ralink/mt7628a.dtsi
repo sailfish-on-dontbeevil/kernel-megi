@@ -61,6 +61,14 @@
 				pinctrl-single,bits = <0x0 0x40 0xc0>;
 			};
 
+			pinmux_i2s_i2s: i2s-i2s-pins {
+				pinctrl-single,bits = <0x0 0x0 0xc0>;
+			};
+
+			pinmux_i2s_pcm: i2s-pcm-pins {
+				pinctrl-single,bits = <0x0 0x80 0xc0>;
+			};
+
 			pinmux_uart0_uart: uart0-uart0-pins {
 				pinctrl-single,bits = <0x0 0x0 0x300>;
 			};
@@ -83,6 +91,10 @@
 
 			pinmux_i2c_i2c: i2c-i2c-pins {
 				pinctrl-single,bits = <0x0 0x0 0x300000>;
+			};
+
+			pinmux_perst_gpio: perst-gpio-pins {
+				pinctrl-single,bits = <0x0 0x10000 0x30000>;
 			};
 
 			pinmux_uart1_uart: uart1-uart1-pins {
@@ -111,6 +123,10 @@
 						       0xc0000000>;
 			};
 
+			pinmux_wdt_gpio: wdt-gpio-pins {
+				pinctrl-single,bits = <0x0 0x4000 0xc000>;
+			};
+
 			pinmux_p0led_an_gpio: p0led-an-gpio-pins {
 				pinctrl-single,bits = <0x4 0x4 0xc>;
 			};
@@ -129,6 +145,10 @@
 
 			pinmux_p4led_an_gpio: p4led-an-gpio-pins {
 				pinctrl-single,bits = <0x4 0x400 0xc00>;
+			};
+
+			pinmux_wled_an_gpio: wled-an-gpio-pins {
+				pinctrl-single,bits = <0x4 0x1 0x3>;
 			};
 		};
 
@@ -246,6 +266,8 @@
 			interrupts = <21>;
 
 			reg-shift = <2>;
+
+			status = "disabled";
 		};
 
 		uart2: uart2@e00 {
@@ -264,6 +286,80 @@
 			interrupts = <22>;
 
 			reg-shift = <2>;
+
+			status = "disabled";
+		};
+
+		gdma: gdma@2800 {
+			compatible = "ralink,rt3883-gdma";
+			reg = <0x2800 0x800>;
+
+			resets = <&sysc 14>;
+			reset-names = "dma";
+
+			interrupt-parent = <&intc>;
+			interrupts = <7>;
+
+			#dma-cells = <1>;
+			#dma-channels = <16>;
+			#dma-requests = <16>;
+
+			status = "disabled";
+		};
+
+		i2s: i2s@a00 {
+			compatible = "mediatek,mt7628-i2s";
+			reg = <0xa00 0x100>;
+
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinmux_i2s_i2s>;
+
+			dmas = <&gdma 2>, <&gdma 3>;
+			dma-names = "tx", "rx";
+
+			clocks = <&sysc MT76X8_CLK_I2S>;
+
+			resets = <&sysc 17>;
+			reset-names = "i2s";
+
+			interrupt-parent = <&intc>;
+			interrupts = <10>;
+
+			#sound-dai-cells = <0>;
+
+			status = "disabled";
+		};
+
+		pcm: pcm@2000 {
+			compatible = "ralink,mt7628a-pcm";
+			reg = <0x2000 0x200>;
+
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinmux_i2s_pcm>;
+
+			clocks = <&sysc MT76X8_CLK_I2S>;
+			dmas = <&gdma 6>, <&gdma 4>,
+				<&gdma 7>, <&gdma 5>,
+				<&gdma 10>, <&gdma 8>,
+				<&gdma 11>, <&gdma 9>;
+			dma-names = "tx0", "rx0",
+				    "tx1", "rx1",
+				    "tx2", "rx2",
+				    "tx3", "rx3";
+/*
+			dmas = <&gdma 6>, <&gdma 4>;
+			dma-names = "tx", "rx";
+*/
+
+			resets = <&sysc 11>;
+			reset-names = "pcm";
+
+			interrupt-parent = <&intc>;
+			interrupts = <4>;
+
+			#sound-dai-cells = <0>;
+
+			status = "disabled";
 		};
 	};
 
@@ -287,6 +383,30 @@
 
 		interrupt-parent = <&intc>;
 		interrupts = <18>;
+	};
+
+	ethernet: ethernet@10100000 {
+		compatible = "ralink,rt5350-eth";
+		reg = <0x10100000 0x10000>;
+
+		interrupt-parent = <&cpuintc>;
+		interrupts = <5>;
+
+		resets = <&sysc 21>, <&sysc 23>;
+		reset-names = "fe", "esw";
+
+		mediatek,switch = <&esw>;
+	};
+
+	esw: esw@10110000 {
+		compatible = "ralink,rt3050-esw";
+		reg = <0x10110000 0x8000>;
+
+		resets = <&sysc 24>;
+		reset-names = "ephy";
+
+		interrupt-parent = <&intc>;
+		interrupts = <17>;
 	};
 
 	wmac: wmac@10300000 {
