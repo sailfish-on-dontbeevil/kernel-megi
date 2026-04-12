@@ -35,7 +35,7 @@ void ccu_helper_wait_for_lock(struct ccu_common *common, u32 lock)
 	else
 		addr = common->base + common->reg;
 
-	WARN_ON(readl_relaxed_poll_timeout(addr, reg, reg & lock, 100, 70000));
+	WARN_ON(readl_relaxed_poll_timeout(addr, reg, reg & lock, 25, 70000));
 }
 EXPORT_SYMBOL_NS_GPL(ccu_helper_wait_for_lock, "SUNXI_CCU");
 
@@ -85,8 +85,13 @@ static int ccu_pll_notifier_cb(struct notifier_block *nb,
 	struct ccu_pll_nb *pll = to_ccu_pll_nb(nb);
 	int ret = 0;
 
+	if (pll->once && pll->once_done)
+		return notifier_from_errno(0);
+
 	if (event != POST_RATE_CHANGE)
 		goto out;
+	
+	pll->once_done = 1;
 
 	ccu_gate_helper_disable(pll->common, pll->enable);
 
